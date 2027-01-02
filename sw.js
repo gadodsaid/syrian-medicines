@@ -1,4 +1,4 @@
-const CACHE_NAME = 'syrian-medicines-v2-2027-01-02';
+const CACHE_NAME = 'syrian-medicines-v3-2027-01-02';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -14,6 +14,10 @@ self.addEventListener('install', (event) => {
       .then((cache) => Promise.allSettled(PRECACHE_URLS.map((url) => cache.add(url))))
       .then(() => self.skipWaiting())
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && (event.data.type === 'SKIP_WAITING' || event.data === 'SKIP_WAITING')) self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
