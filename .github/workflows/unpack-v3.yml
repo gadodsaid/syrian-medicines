@@ -1,0 +1,33 @@
+name: unpack-v3
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack release 3 into root
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/unpack-v3
+          mkdir -p /tmp/unpack-v3
+          unzip -o syrian-medicines-deploy.zip -d /tmp/unpack-v3
+          rm -rf /tmp/unpack-v3/__MACOSX
+          shopt -s dotglob nullglob
+          entries=(/tmp/unpack-v3/*)
+          if [ "${#entries[@]}" -eq 1 ] && [ -d "${entries[0]}" ]; then
+            cp -a "${entries[0]}"/. .
+          else
+            cp -a /tmp/unpack-v3/. .
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- . ':!syrian-medicines-deploy.zip' ':!.github/workflows/unpack-v3.yml'
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Publish Syrian medicines guide release 3"
+            git push
+          fi
