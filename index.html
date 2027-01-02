@@ -247,6 +247,31 @@
     opacity:0; pointer-events:none; transition:opacity .2s; text-align:center;
   }
   .toast.show{opacity:1}
+  /* ---------- شاشة نتائج البحث المستقلة ---------- */
+  body.searching .hero, body.searching #appTopBar, body.searching .safety,
+  body.searching section.block, body.searching footer{display:none}
+  #resultsHead{padding:20px 0 4px}
+  #resultsHead h2{font-size:clamp(22px,5vw,30px);font-weight:800}
+  #resultsCount{margin:4px 0 12px;color:var(--muted);font-weight:700}
+  .back-btn{
+    background:var(--surface);color:var(--brand-dark);border:2px solid var(--brand);
+    border-radius:999px;padding:10px 22px;font-weight:800;font-size:16.5px;min-height:50px;
+    display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;
+  }
+  .back-btn:active{background:var(--brand-soft)}
+  .results-search{border:2px solid var(--brand);box-shadow:none;margin-bottom:14px}
+  #aliasNote{
+    background:var(--amber-bg);border:1.5px solid var(--amber);border-radius:14px;
+    padding:12px 16px;margin:0 0 14px;font-size:15.5px;font-weight:600;
+  }
+  #resultsFoot{text-align:center;margin:22px 0 6px}
+  #resultsFoot .back-btn{margin-bottom:0}
+  .approx-note{grid-column:1/-1;color:var(--muted);font-weight:700;margin:0}
+  .suggest-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+  .suggest-row button{
+    border:1.5px solid var(--brand);background:var(--surface);color:var(--brand-dark);
+    border-radius:999px;padding:8px 18px;min-height:44px;font-weight:700;
+  }
   @media (prefers-reduced-motion: reduce){
     *{transition:none !important; scroll-behavior:auto !important}
   }
@@ -258,7 +283,7 @@
   <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center">
     <button id="shareAppBtn" type="button" style="background:#0b7a6e;color:#ffffff;border:2px solid #0b7a6e;border-radius:999px;padding:10px 24px;font-family:inherit;font-size:18px;font-weight:800;cursor:pointer;min-height:52px">🔗 مشاركة التطبيق</button>
     <button id="checkUpdateBtn" type="button" style="background:var(--surface);color:var(--ink);border:2px solid #0b7a6e;border-radius:999px;padding:10px 24px;font-family:inherit;font-size:18px;font-weight:800;cursor:pointer;min-height:52px">تحقق من التحديثات</button>
-    <span style="font-size:14px;font-weight:700;color:var(--muted)">الإصدار ٣</span>
+    <span style="font-size:14px;font-weight:700;color:var(--muted)">الإصدار ٥</span>
   </div>
   <div id="updateAlert" hidden role="alert" style="margin:10px auto 0;max-width:680px;background:var(--amber-bg);border:2px solid var(--amber);color:var(--ink);border-radius:14px;padding:12px 16px;font-size:18px;font-weight:800">
     <span>يوجد إصدار جديد</span>
@@ -271,7 +296,7 @@
 <header class="hero">
   <div class="wrap">
     <h1>دليل الأدوية السورية</h1>
-    <p>ابحث بالاسم التجاري الكامل (عربياً أو إنجليزياً) أو المادة الفعالة أو الشركة، وتعرّف على الاستطبابات وطريقة الاستعمال والجرعات الآمنة. الدليل مستورد جماعياً من قائمة وزارة الصحة الرسمية للأدوية المحلية.</p>
+    <p>ابحث بالاسم التجاري (عربياً أو إنجليزياً، ولو جزءاً منه أو بتقريب الإملاء) أو المادة الفعالة أو الشركة، وتعرّف على الاستطبابات وطريقة الاستعمال والجرعات الآمنة. الدليل مستورد جماعياً من قائمة وزارة الصحة الرسمية للأدوية المحلية.</p>
     <p id="stats" style="margin:0 0 14px;font-weight:700;color:#fff"></p>
     <div class="searchbox">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
@@ -283,6 +308,17 @@
 </header>
 
 <main class="wrap">
+  <div id="resultsHead" hidden>
+    <button class="back-btn" id="backTop" type="button">→ رجوع لكل الأدوية</button>
+    <h2 id="resultsTitle">نتائج البحث</h2>
+    <p id="resultsCount" aria-live="polite"></p>
+    <div class="searchbox results-search">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <input id="search2" type="search" placeholder="ابحث عن دواء آخر…" aria-label="بحث عن دواء">
+      <button class="clear-btn" id="clearSearch2" aria-label="مسح البحث">✕</button>
+    </div>
+    <div id="aliasNote" hidden role="note"></div>
+  </div>
   <div class="safety" role="note">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4M12 17.5v.5"/></svg>
     <div><b>تنبيه مهم:</b> هذه المعلومات تثقيفية عامة ولا تغني عن الطبيب أو الصيدلي ولا عن نشرة الدواء داخل العبوة. الجرعة المناسبة تختلف حسب العمر والوزن ووظائف الكلى والكبد والحمل والأدوية المرافقة. المضادات الحيوية وأدوية الضغط والسكري لا تُبدأ ولا تُوقف دون وصفة.</div>
@@ -317,6 +353,10 @@
     <p style="margin:0;font-size:17px;font-weight:700;color:var(--ink)">ما لقينا نتيجة مطابقة</p>
     <p style="margin:6px 0 0">جرّب اسم المادة الفعالة (مثل: أملوديبين) أو اسم الشركة، أو امسح التصفية.</p>
     <button id="resetBtn">عرض كل الأدوية</button>
+    <div class="suggest-row" id="suggestRow"></div>
+  </div>
+  <div id="resultsFoot" hidden>
+    <button class="back-btn" id="backBottom" type="button">→ رجوع لكل الأدوية</button>
   </div>
 
   <section class="block" id="calc">
@@ -6911,7 +6951,9 @@ function norm(s){
   return (s||"").toString().toLowerCase()
     .replace(/[٠-٩]/g,function(ch){return "٠١٢٣٤٥٦٧٨٩".indexOf(ch);})
     .replace(/[ً-ٰٟـ]/g,"")
-    .replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+    .replace(/[إأآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+    .replace(/ڤ/g,"ف").replace(/گ/g,"ك").replace(/چ/g,"ج").replace(/پ/g,"ب").replace(/ڭ/g,"ك")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
     .replace(/[.,\/()\-+_:%]/g," ")
     .replace(/\s+/g," ")
     .trim();
@@ -6979,7 +7021,7 @@ var _full=0,_spec=0,_official=0;
 DRUGS.forEach(function(d){ if(!d.full)_official++; else if(d.spec)_spec++; else _full++; });
 var _withProfile=_full+_spec, _pct=(_withProfile/DRUGS.length*100).toFixed(1).replace(".0","");
 document.getElementById("stats").textContent=DRUGS.length.toLocaleString("ar-SY")+" بطاقة دواء سوري · "+compNames.length+" شركة · "+_pct+"% ببطاقة مادة";
-document.getElementById("coverageText").innerHTML="<b>التغطية بصراحة:</b> قائمة وزارة الصحة للأدوية المحلية الموافق على طرحها تضم 13,432 سجلاً (أسماء وعيارات وأشكال وعبوات متعددة للدواء الواحد)، عدا الأدوية المستوردة والمكملات. هذا الدليل استوردها كلها جماعياً وجمّعها في "+DRUGS.length.toLocaleString("ar-SY")+" بطاقة اسم تجاري بشركته وتركيبه وعياراته وأشكاله، أي إن كل اسم محلي مسجل رسمياً ممثّل هنا. منها "+_full.toLocaleString("ar-SY")+" بطاقة بجرعة كاملة (استطبابات واستعمال وجرعة وحد أقصى وتحذيرات)، و"+_spec.toLocaleString("ar-SY")+" بطاقة اختصاصي/مشفى تشرح الاستعمال والتحذيرات وتترك الجرعة للطبيب المختص أو نشرة العبوة دون اختراع، و"+_official.toLocaleString("ar-SY")+" بطاقة فقط لمواد وخلطات قديمة تعرض البيانات الرسمية كاملة دون جرعة لأننا لم نجد لها جرعة موثقة نثق بها. الأسماء المستوردة قد لا تظهر هنا، وغياب دواء لا يعني أنه غير موجود أو غير آمن؛ اسأل الصيدلي أو ابحث في قائمة الوزارة.";
+document.getElementById("coverageText").innerHTML="<b>التغطية بصراحة:</b> قائمة وزارة الصحة للأدوية المحلية الموافق على طرحها تضم 13,432 سجلاً (أسماء وعيارات وأشكال وعبوات متعددة للدواء الواحد)، عدا الأدوية المستوردة والمكملات. هذا الدليل استوردها كلها جماعياً وجمّعها في "+DRUGS.length.toLocaleString("ar-SY")+" بطاقة اسم تجاري بشركته وتركيبه وعياراته وأشكاله، أي إن كل اسم محلي مسجل رسمياً ممثّل هنا. منها "+_full.toLocaleString("ar-SY")+" بطاقة بجرعة كاملة (استطبابات واستعمال وجرعة وحد أقصى وتحذيرات)، و"+_spec.toLocaleString("ar-SY")+" بطاقة اختصاصي/مشفى تشرح الاستعمال والتحذيرات وتترك الجرعة للطبيب المختص أو نشرة العبوة دون اختراع، و"+_official.toLocaleString("ar-SY")+" بطاقة فقط لمواد وخلطات قديمة تعرض البيانات الرسمية كاملة دون جرعة لأننا لم نجد لها جرعة موثقة نثق بها. بعض الأسماء الموجودة في السوق قد لا تظهر هنا إن غابت بطاقتها عن مصدر البيانات، وغياب دواء من الدليل لا يعني أنه غير موجود في السوق أو غير آمن؛ اسأل الصيدلي أو ابحث في قائمة الوزارة.";
 companySel.innerHTML='<option value="all">كل الشركات ('+compNames.length+')</option>'+compNames.map(function(c){
   return '<option value="'+esc(c)+'">شركة '+esc(c)+' ('+companies[c]+')</option>';
 }).join("");
@@ -6992,8 +7034,9 @@ document.getElementById("companies").innerHTML=compNames.map(function(c){
 }).join("");
 document.getElementById("companies").addEventListener("click",function(e){
   var b=e.target.closest("[data-company]"); if(!b) return;
-  state.company=b.getAttribute("data-company"); state.limit=60; companySel.value=state.company; render();
-  document.getElementById("catFilters").scrollIntoView({behavior:"smooth",block:"start"});
+  state.company=b.getAttribute("data-company"); state.limit=60; companySel.value=state.company;
+  state.rawQ="أدوية شركة "+state.company; state.aliasNote="";
+  enterResults(); render();
 });
 
 /* quick searches */
@@ -7004,27 +7047,162 @@ document.getElementById("quick").innerHTML=quickTerms.map(function(t){
 document.getElementById("quick").addEventListener("click",function(e){
   var b=e.target.closest("[data-q]"); if(!b) return;
   searchEl.value=b.getAttribute("data-q"); onSearch();
-  document.getElementById("catFilters").scrollIntoView({behavior:"smooth",block:"start"});
 });
 
+var resultsHead=document.getElementById("resultsHead"),
+    resultsFoot=document.getElementById("resultsFoot"),
+    resultsTitle=document.getElementById("resultsTitle"),
+    resultsCount=document.getElementById("resultsCount"),
+    aliasNoteEl=document.getElementById("aliasNote"),
+    search2El=document.getElementById("search2"),
+    clearBtn2=document.getElementById("clearSearch2");
+function enterResults(){
+  var was=document.body.classList.contains("searching");
+  document.body.classList.add("searching");
+  resultsHead.hidden=false; resultsFoot.hidden=false;
+  if(!was) window.scrollTo(0,0);
+}
+function exitResults(){
+  document.body.classList.remove("searching");
+  resultsHead.hidden=true; resultsFoot.hidden=true;
+  window.scrollTo(0,0);
+}
 function onSearch(){
-  state.q=norm(searchEl.value);
-  state.qParts=state.q?state.q.split(" "):[];
+  var raw=searchEl.value, q=norm(raw);
+  var parts=q?q.split(" "):[], note="";
+  parts=parts.flatMap(function(p){
+    var a=ALIASES[p]||ALIASES[stripAl(p)];
+    if(a){ note=a.note; return norm(a.q).split(" "); }
+    return [stripAl(p)];
+  });
+  state.q=parts.join(" ");
+  state.qParts=parts;
+  state.aliasNote=note;
+  state.rawQ=raw.trim();
   state.limit=60;
-  clearBtn.classList.toggle("show", searchEl.value.length>0);
+  clearBtn.classList.toggle("show", raw.length>0);
+  clearBtn2.classList.toggle("show", raw.length>0);
+  if(search2El.value!==raw) search2El.value=raw;
+  if(q) enterResults();
   render();
 }
 var searchTimer=null;
-searchEl.addEventListener("input",function(){ clearTimeout(searchTimer); searchTimer=setTimeout(onSearch,120); });
+function queueSearch(fromEl){
+  if(fromEl===search2El) searchEl.value=search2El.value;
+  clearTimeout(searchTimer); searchTimer=setTimeout(onSearch,80);
+}
+searchEl.addEventListener("input",function(){ queueSearch(searchEl); });
+search2El.addEventListener("input",function(){ queueSearch(search2El); });
+searchEl.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); onSearch(); } });
+search2El.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); searchEl.value=search2El.value; onSearch(); } });
 clearBtn.addEventListener("click",function(){ searchEl.value=""; onSearch(); searchEl.focus(); });
+clearBtn2.addEventListener("click",function(){ searchEl.value=""; search2El.value=""; onSearch(); search2El.focus(); });
+function backToAll(){
+  state={cat:"all",company:"all",q:"",qParts:[],favOnly:false,type:"all",sort:"rel",limit:60};
+  document.getElementById("typeFilter").value="all"; document.getElementById("sortSel").value="rel";
+  searchEl.value=""; search2El.value="";
+  clearBtn.classList.remove("show"); clearBtn2.classList.remove("show");
+  companySel.value="all";
+  catWrap.querySelectorAll(".chip").forEach(function(c){c.classList.toggle("active",c.getAttribute("data-cat")==="all");});
+  exitResults();
+  render();
+}
+document.getElementById("backTop").addEventListener("click",backToAll);
+document.getElementById("backBottom").addEventListener("click",backToAll);
 document.getElementById("resetBtn").addEventListener("click",function(){
   state={cat:"all",company:"all",q:"",qParts:[],favOnly:false,type:"all",sort:"rel",limit:60};
   document.getElementById("typeFilter").value="all"; document.getElementById("sortSel").value="rel";
   searchEl.value=""; clearBtn.classList.remove("show"); companySel.value="all";
   catWrap.querySelectorAll(".chip").forEach(function(c){c.classList.toggle("active",c.getAttribute("data-cat")==="all");});
+  search2El.value=""; clearBtn2.classList.remove("show");
+  exitResults();
   render();
 });
 
+/* ===== بحث عربي/إنجليزي جزئي وتقريبي =====
+   الأسماء المحلية في البيانات إنجليزية غالباً، فالبحث العربي يحتاج نقلاً
+   صوتياً (انوفا ← anufa) وهيكلاً صوتياً بلا حروف علة مع توحيد v/f وp/b
+   وc/k وq/k (anufa/anova/anuva كلها nf، وسيتامول/Sytamol كلاهما stml). */
+var TRANSLIT={"ا":"a","ب":"b","ت":"t","ث":"th","ج":"j","ح":"h","خ":"kh","د":"d","ذ":"z","ر":"r","ز":"z","س":"s","ش":"sh","ص":"s","ض":"d","ط":"t","ظ":"z","ع":"a","غ":"gh","ف":"f","ق":"q","ك":"k","ل":"l","م":"m","ن":"n","ه":"h","و":"u","ي":"i","ة":"a","ى":"a"};
+function translit(t){
+  var out="";
+  for(var i=0;i<t.length;i++){ var ch=t[i]; out += TRANSLIT[ch]!==undefined ? TRANSLIT[ch] : ch; }
+  return out;
+}
+function skel(t){
+  return translit(t).toLowerCase()
+    .replace(/ph/g,"f").replace(/v/g,"f").replace(/p/g,"b")
+    .replace(/q/g,"k").replace(/c/g,"k").replace(/j/g,"g").replace(/x/g,"ks")
+    .replace(/[aeiou]/g,"").replace(/(.)\1+/g,"$1");
+}
+function stripAl(t){ return (t.length>4 && t.indexOf("ال")===0) ? t.slice(2) : t; }
+function levCap(a,b,cap){
+  if(Math.abs(a.length-b.length)>cap) return cap+1;
+  var prev=[],cur=[],i,j;
+  for(j=0;j<=b.length;j++) prev[j]=j;
+  for(i=1;i<=a.length;i++){
+    cur[0]=i; var best=i;
+    for(j=1;j<=b.length;j++){
+      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+      if(cur[j]<best) best=cur[j];
+    }
+    if(best>cap) return cap+1;
+    var tmp=prev; prev=cur; cur=tmp;
+  }
+  return prev[b.length];
+}
+/* أسماء تجارية مشهورة قد تغيب بطاقتها عن مصدر البيانات: نوجّه لمادتها الفعالة
+   مع تنبيه صريح، بدل «غير موجود» أو نتائج مضللة. لا تُمس بيانات الأدوية. */
+var ALIASES={
+  "انوفا":{q:"ديكلوفيناك الصوديوم",note:"بطاقة «انوفا» (Anuva) ناقصة من مصدر البيانات الحالي في هذا الدليل، فلا تظهر باسمه رغم وجوده في السوق. المعروض أدوية بنفس المادة الفعالة، ديكلوفيناك الصوديوم؛ قارن العيار والشكل مع عبوتك واسأل الصيدلي."},
+  "anova":{q:"ديكلوفيناك الصوديوم",note:"بطاقة «انوفا» (Anuva) ناقصة من مصدر البيانات الحالي في هذا الدليل، فلا تظهر باسمه رغم وجوده في السوق. المعروض أدوية بنفس المادة الفعالة، ديكلوفيناك الصوديوم؛ قارن العيار والشكل مع عبوتك واسأل الصيدلي."},
+  "anuva":{q:"ديكلوفيناك الصوديوم",note:"بطاقة «انوفا» (Anuva) ناقصة من مصدر البيانات الحالي في هذا الدليل، فلا تظهر باسمه رغم وجوده في السوق. المعروض أدوية بنفس المادة الفعالة، ديكلوفيناك الصوديوم؛ قارن العيار والشكل مع عبوتك واسأل الصيدلي."},
+  "annuva":{q:"ديكلوفيناك الصوديوم",note:"بطاقة «انوفا» (Anuva) ناقصة من مصدر البيانات الحالي في هذا الدليل، فلا تظهر باسمه رغم وجوده في السوق. المعروض أدوية بنفس المادة الفعالة، ديكلوفيناك الصوديوم؛ قارن العيار والشكل مع عبوتك واسأل الصيدلي."},
+  "بنادول":{q:"باراسيتامول",note:"«بنادول» (Panadol) اسم تجاري مستورد للباراسيتامول. هذه أدوية محلية بنفس المادة الفعالة؛ قارن العيار والشكل مع عبوتك."},
+  "panadol":{q:"باراسيتامول",note:"«بنادول» (Panadol) اسم تجاري مستورد للباراسيتامول. هذه أدوية محلية بنفس المادة الفعالة؛ قارن العيار والشكل مع عبوتك."},
+  "ادول":{q:"باراسيتامول",note:"«أدول» (Adol) اسم تجاري مستورد للباراسيتامول. هذه أدوية محلية بنفس المادة الفعالة؛ قارن العيار والشكل مع عبوتك."},
+  "adol":{q:"باراسيتامول",note:"«أدول» (Adol) اسم تجاري مستورد للباراسيتامول. هذه أدوية محلية بنفس المادة الفعالة؛ قارن العيار والشكل مع عبوتك."},
+  "فيفادول":{q:"باراسيتامول",note:"«فيفادول» (Fevadol) اسم تجاري مستورد للباراسيتامول. هذه أدوية محلية بنفس المادة الفعالة؛ قارن العيار والشكل مع عبوتك."},
+  "fevadol":{q:"باراسيتامول",note:"«فيفادول» (Fevadol) اسم تجاري مستورد للباراسيتامول. هذه أدوية محلية بنفس المادة الفعالة؛ قارن العيار والشكل مع عبوتك."},
+  "بروفين":{q:"ايبوبروفين",note:"«بروفين» (Brufen) اسم تجاري مستورد للإيبوبروفين. هذه أدوية محلية بنفس المادة الفعالة؛ قارن العيار والشكل مع عبوتك."},
+  "brufen":{q:"ايبوبروفين",note:"«بروفين» (Brufen) اسم تجاري مستورد للإيبوبروفين. هذه أدوية محلية بنفس المادة الفعالة؛ قارن العيار والشكل مع عبوتك."},
+  "فولتارين":{q:"ديكلوفيناك",note:"«فولتارين» (Voltaren) اسم تجاري مستورد للديكلوفيناك. هذه أدوية محلية بنفس المادة الفعالة؛ قارن العيار والشكل مع عبوتك."},
+  "voltaren":{q:"ديكلوفيناك",note:"«فولتارين» (Voltaren) اسم تجاري مستورد للديكلوفيناك. هذه أدوية محلية بنفس المادة الفعالة؛ قارن العيار والشكل مع عبوتك."},
+  "كتافلام":{q:"ديكلوفيناك",note:"«كتافلام» (Cataflam) اسم تجاري مستورد لديكلوفيناك البوتاسيوم. هذه أدوية محلية بمادة الديكلوفيناك؛ قارن الملح والعيار والشكل مع عبوتك واسأل الصيدلي."},
+  "cataflam":{q:"ديكلوفيناك",note:"«كتافلام» (Cataflam) اسم تجاري مستورد لديكلوفيناك البوتاسيوم. هذه أدوية محلية بمادة الديكلوفيناك؛ قارن الملح والعيار والشكل مع عبوتك واسأل الصيدلي."}
+};
+function nameWords(d){
+  if(!d._words){
+    var seen={}, words=[];
+    norm(d.name+" "+d.en).split(" ").forEach(function(w){
+      if(w.length<2) return;
+      [w,stripAl(w)].forEach(function(x){ if(x.length>=2 && !seen[x]){ seen[x]=1; words.push(x); } });
+    });
+    d._words=words;
+    d._skels=words.map(skel);
+  }
+  return d._words;
+}
+/* 0 مطابقة حرفية/جزئية، 1 نقل صوتي، 2 تقريبية بإملاء قريب، -1 لا مطابقة */
+function tokenTier(d, token){
+  var t=stripAl(token);
+  if(hayOf(d).indexOf(token)!==-1 || hayOf(d).indexOf(t)!==-1) return 0;
+  var words=nameWords(d), sk=skel(t), i;
+  if(sk.length>=2){
+    for(i=0;i<words.length;i++){
+      var ws=d._skels[i];
+      if(ws && (ws===sk || (sk.length>=3 && ws.indexOf(sk)===0))) return 1;
+    }
+  }
+  if(t.length>=4){
+    var cap=t.length>=7?2:1;
+    for(i=0;i<words.length;i++){
+      if(levCap(t,words[i],cap)<=cap) return 2;
+      if(sk.length>=3 && d._skels[i].length>=3 && levCap(sk,d._skels[i],1)<=1) return 2;
+    }
+  }
+  return -1;
+}
 function hayOf(d){
   if(!d._hay) d._hay=norm(d.name+" "+d.en+" "+d.company+" "+(d.companyFull||"")+" "+d.active+" "+(d.formula||"")+" "+d.form+" "+CATS[d.cat].label+" "+d.uses.join(" ")+" "+(d.kw||""));
   return d._hay;
@@ -7038,9 +7216,13 @@ function matches(d){
   if(state.type==="official" && d.full) return false;
   if(state.type==="rx" && d.rx!=="rx") return false;
   if(state.type==="otc" && d.rx!=="otc") return false;
+  d._tier=0;
   if(state.qParts.length){
-    var hay=hayOf(d), parts=state.qParts;
-    for(var i=0;i<parts.length;i++){ if(hay.indexOf(parts[i])===-1) return false; }
+    for(var i=0;i<state.qParts.length;i++){
+      var tier=tokenTier(d,state.qParts[i]);
+      if(tier===-1) return false;
+      if(tier>d._tier) d._tier=tier;
+    }
   }
   return true;
 }
@@ -7050,10 +7232,33 @@ function tierTag(d){
   return '<span class="tag tier-full">بطاقة جرعة كاملة</span>';
 }
 
+function renderSuggestions(){
+  var seen={}, out=[];
+  DRUGS.forEach(function(d){
+    if(out.length>=40) return;
+    var words=nameWords(d);
+    for(var i=0;i<words.length;i++){
+      var w=words[i];
+      if(w.length>=4 && state.qParts.some(function(p){ return levCap(p,w,2)<=2 || (skel(p).length>=2 && d._skels[i].indexOf(skel(p))===0); })){
+        if(!seen[d.name]){ seen[d.name]=1; out.push(d.name); }
+        break;
+      }
+    }
+  });
+  document.getElementById("suggestRow").innerHTML=out.slice(0,6).map(function(n){
+    return '<button type="button" data-suggest="'+esc(n)+'">هل تقصد: '+esc(n)+'؟</button>';
+  }).join("");
+}
+document.getElementById("suggestRow").addEventListener("click",function(e){
+  var b=e.target.closest("[data-suggest]"); if(!b) return;
+  searchEl.value=b.getAttribute("data-suggest"); onSearch();
+});
 var moreBtn=document.getElementById("moreBtn");
 moreBtn.addEventListener("click",function(){ state.limit+=120; render(); });
 function render(){
   var list=DRUGS.filter(matches);
+  if(state.qParts.length && list.filter(function(d){return (d._tier||0)<=1;}).length>=8)
+    list=list.filter(function(d){return (d._tier||0)<=1;});
   if(state.sort==="name"){
     list.sort(function(a,b){ return a.name.localeCompare(b.name,"ar"); });
   } else if(state.sort==="company"){
@@ -7068,14 +7273,25 @@ function render(){
         : nn.indexOf(first)!==-1 ? 2
         : (d._root && d._root.indexOf(first)!==-1) ? 3 : 4;
       d._pos = hayOf(d).indexOf(first);
+      if(state.aliasNote && /أقراص|محافظ/.test(d.form) && /50|٥٠/.test(d.name+" "+d.form)) d._score-=0.5;
     });
-    list.sort(function(a,b){ return a._score-b._score || a._pos-b._pos || a.name.length-b.name.length; });
+    list.sort(function(a,b){ return (a._tier||0)-(b._tier||0) || a._score-b._score || a._pos-b._pos || a.name.length-b.name.length; });
   }
   countEl.textContent=list.length.toLocaleString("ar-SY")+" من "+DRUGS.length.toLocaleString("ar-SY")+" دواءً";
+  if(document.body.classList.contains("searching")){
+    resultsTitle.textContent=state.rawQ ? "نتائج البحث عن «"+state.rawQ+"»" : "كل الأدوية";
+    resultsCount.textContent=list.length.toLocaleString("ar-SY")+" نتيجة من "+DRUGS.length.toLocaleString("ar-SY")+" دواءً في الدليل";
+    aliasNoteEl.hidden=!state.aliasNote;
+    aliasNoteEl.textContent=state.aliasNote||"";
+  }
   emptyEl.hidden=list.length>0;
+  if(!list.length && state.qParts.length) renderSuggestions();
+  else document.getElementById("suggestRow").innerHTML="";
   moreBtn.hidden=list.length<=state.limit;
   if(!moreBtn.hidden) moreBtn.textContent="عرض المزيد من الأدوية ("+(list.length-state.limit)+" متبقية)";
-  grid.innerHTML=list.slice(0,state.limit).map(function(d){
+  var approxOnly=list.length && list.every(function(d){ return (d._tier||0)>0; });
+  grid.innerHTML=(approxOnly?'<p class="approx-note">ما لقينا مطابقة حرفية، فهذه أقرب النتائج لبحثك — تأكد من الاسم والعيار على العبوة أو اسأل الصيدلي.</p>':"")
+    +list.slice(0,state.limit).map(function(d){
     var c=CATS[d.cat];
     return '<article class="card" data-id="'+d.id+'" role="button" tabindex="0" aria-label="'+esc(d.name)+'">'
       +'<div class="card-top"><div><h3>'+esc(d.name)+'</h3><div class="en">'+esc(d.en)+'</div></div>'

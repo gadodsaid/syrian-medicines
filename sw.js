@@ -1,4 +1,4 @@
-const CACHE_NAME = 'syrian-medicines-v3-2027-01-02';
+const CACHE_NAME = 'syrian-medicines-v5-2027-01-02';
 const PRECACHE_URLS = [
   './',
   './index.html',
