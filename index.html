@@ -283,7 +283,7 @@
   <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center">
     <button id="shareAppBtn" type="button" style="background:#0b7a6e;color:#ffffff;border:2px solid #0b7a6e;border-radius:999px;padding:10px 24px;font-family:inherit;font-size:18px;font-weight:800;cursor:pointer;min-height:52px">🔗 مشاركة التطبيق</button>
     <button id="checkUpdateBtn" type="button" style="background:var(--surface);color:var(--ink);border:2px solid #0b7a6e;border-radius:999px;padding:10px 24px;font-family:inherit;font-size:18px;font-weight:800;cursor:pointer;min-height:52px">تحقق من التحديثات</button>
-    <span style="font-size:14px;font-weight:700;color:var(--muted)">الإصدار ٥</span>
+    <span style="font-size:14px;font-weight:700;color:var(--muted)">الإصدار ٦</span>
   </div>
   <div id="updateAlert" hidden role="alert" style="margin:10px auto 0;max-width:680px;background:var(--amber-bg);border:2px solid var(--amber);color:var(--ink);border-radius:14px;padding:12px 16px;font-size:18px;font-weight:800">
     <span>يوجد إصدار جديد</span>
@@ -7122,7 +7122,7 @@ document.getElementById("resetBtn").addEventListener("click",function(){
 /* ===== بحث عربي/إنجليزي جزئي وتقريبي =====
    الأسماء المحلية في البيانات إنجليزية غالباً، فالبحث العربي يحتاج نقلاً
    صوتياً (انوفا ← anufa) وهيكلاً صوتياً بلا حروف علة مع توحيد v/f وp/b
-   وc/k وq/k (anufa/anova/anuva كلها nf، وسيتامول/Sytamol كلاهما stml). */
+   وc/k وq/k وg/k (كريب = Grippe) (anufa/anova/anuva كلها nf، وسيتامول/Sytamol كلاهما stml). */
 var TRANSLIT={"ا":"a","ب":"b","ت":"t","ث":"th","ج":"j","ح":"h","خ":"kh","د":"d","ذ":"z","ر":"r","ز":"z","س":"s","ش":"sh","ص":"s","ض":"d","ط":"t","ظ":"z","ع":"a","غ":"gh","ف":"f","ق":"q","ك":"k","ل":"l","م":"m","ن":"n","ه":"h","و":"u","ي":"i","ة":"a","ى":"a"};
 function translit(t){
   var out="";
@@ -7132,7 +7132,7 @@ function translit(t){
 function skel(t){
   return translit(t).toLowerCase()
     .replace(/ph/g,"f").replace(/v/g,"f").replace(/p/g,"b")
-    .replace(/q/g,"k").replace(/c/g,"k").replace(/j/g,"g").replace(/x/g,"ks")
+    .replace(/g/g,"k").replace(/q/g,"k").replace(/c/g,"k").replace(/j/g,"g").replace(/x/g,"ks")
     .replace(/[aeiou]/g,"").replace(/(.)\1+/g,"$1");
 }
 function stripAl(t){ return (t.length>4 && t.indexOf("ال")===0) ? t.slice(2) : t; }
@@ -7169,7 +7169,14 @@ var ALIASES={
   "فولتارين":{q:"ديكلوفيناك",note:"«فولتارين» (Voltaren) اسم تجاري مستورد للديكلوفيناك. هذه أدوية محلية بنفس المادة الفعالة؛ قارن العيار والشكل مع عبوتك."},
   "voltaren":{q:"ديكلوفيناك",note:"«فولتارين» (Voltaren) اسم تجاري مستورد للديكلوفيناك. هذه أدوية محلية بنفس المادة الفعالة؛ قارن العيار والشكل مع عبوتك."},
   "كتافلام":{q:"ديكلوفيناك",note:"«كتافلام» (Cataflam) اسم تجاري مستورد لديكلوفيناك البوتاسيوم. هذه أدوية محلية بمادة الديكلوفيناك؛ قارن الملح والعيار والشكل مع عبوتك واسأل الصيدلي."},
-  "cataflam":{q:"ديكلوفيناك",note:"«كتافلام» (Cataflam) اسم تجاري مستورد لديكلوفيناك البوتاسيوم. هذه أدوية محلية بمادة الديكلوفيناك؛ قارن الملح والعيار والشكل مع عبوتك واسأل الصيدلي."}
+  "cataflam":{q:"ديكلوفيناك",note:"«كتافلام» (Cataflam) اسم تجاري مستورد لديكلوفيناك البوتاسيوم. هذه أدوية محلية بمادة الديكلوفيناك؛ قارن الملح والعيار والشكل مع عبوتك واسأل الصيدلي."},
+  "gribistop":{q:"Grippe Stop",note:""},
+  "gripistop":{q:"Grippe Stop",note:""},
+  "gripstop":{q:"Grippe Stop",note:""},
+  "grippestop":{q:"Grippe Stop",note:""},
+  "كريبستوب":{q:"Grippe Stop",note:""},
+  "غريبيستوب":{q:"Grippe Stop",note:""},
+  "غريبستوب":{q:"Grippe Stop",note:""}
 };
 function nameWords(d){
   if(!d._words){
@@ -7192,6 +7199,14 @@ function tokenTier(d, token){
     for(i=0;i<words.length;i++){
       var ws=d._skels[i];
       if(ws && (ws===sk || (sk.length>=3 && ws.indexOf(sk)===0))) return 1;
+    }
+    if(sk.length>=5){
+      var joined="";
+      for(i=0;i<d._skels.length;i++){
+        joined+=d._skels[i];
+        if(joined===sk || joined.indexOf(sk)===0) return 1;
+        if(joined.length>sk.length) joined=d._skels[i];
+      }
     }
   }
   if(t.length>=4){
@@ -7272,6 +7287,9 @@ function render(){
         : nn.indexOf(" "+q)!==-1 ? 1
         : nn.indexOf(first)!==-1 ? 2
         : (d._root && d._root.indexOf(first)!==-1) ? 3 : 4;
+      nameWords(d);
+      var fsk=skel(first);
+      if(fsk.length>=3 && d._skels.indexOf(fsk)!==-1){ d._score=-1; if(d._tier===1) d._tier=0; }
       d._pos = hayOf(d).indexOf(first);
       if(state.aliasNote && /أقراص|محافظ/.test(d.form) && /50|٥٠/.test(d.name+" "+d.form)) d._score-=0.5;
     });
